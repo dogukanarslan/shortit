@@ -151,10 +151,12 @@ Base: `http://<host>/`
 ### Environment variables
 
 Documented in `.env.example` (no real secrets):
-- `SECRET_KEY` (required outside local dev)
-- `DEBUG` (default false)
+- `SECRET_KEY` (insecure local-dev fallback allowed when `DEBUG=true`; override via env)
+- `DEBUG` (default true for local development; override via env)
 - `ALLOWED_HOSTS`
 - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST=db`, `POSTGRES_PORT=5432`
+
+*Note*: Production deployment/hardening is intentionally out of scope for now; settings favor local development.
 
 ## Implementation Phases (high-level)
 
