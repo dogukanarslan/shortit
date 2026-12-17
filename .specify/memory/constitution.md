@@ -1,50 +1,65 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Shortit Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Simplicity First (NON-NEGOTIABLE)
+- Keep code small, readable, and direct; prefer the simplest solution that meets the requirement.
+- Apply YAGNI: do not add abstractions, layers, or generic frameworks "for later."
+- Favor explicit Django/DRF patterns over custom indirection; duplicate a little before abstracting.
+- Rationale: a small codebase is faster to understand, change, and operate.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Fixed, Boring Stack
+- Backend MUST use Django and Django REST Framework (DRF).
+- PostgreSQL is the only primary persistent datastore.
+- Redis is used for caching and ephemeral/stateful support needs (e.g., broker-adjacent or cache use cases) as explicitly required.
+- RabbitMQ is the message broker; Celery is the task runner for asynchronous/background work.
+- Local and deployment orchestration MUST be defined via Docker Compose.
+- Rationale: a constrained, proven stack reduces integration risk and decision churn.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. API & Domain Clarity
+- Expose functionality through clear DRF serializers, views/viewsets, and URL routing.
+- Keep business rules in obvious locations (models/services close to the domain) and avoid hidden side effects.
+- Validate inputs at API boundaries; return consistent, meaningful errors.
+- Rationale: predictable API structure keeps behavior easy to reason about and extend.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Async & Data Boundaries
+- Long-running or non-request-critical work MUST run as Celery tasks via RabbitMQ, not in request/response cycles.
+- Tasks must be idempotent where practical and safe to retry.
+- PostgreSQL owns durable data; Redis is not a source of truth.
+- Rationale: clear boundaries prevent data loss, slow requests, and fragile background processing.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. No Automated Tests, But Explain Key Decisions (NON-NEGOTIABLE)
+- Do not add automated test suites or test scaffolding unless the constitution is amended to require them.
+- Verification is performed through manual/operational checks appropriate to the change.
+- Every non-obvious implementation or architectural decision MUST include a brief rationale (code comment, doc note, or change description) covering the "why."
+- Rationale: the project prioritizes speed and simplicity now, while preserving decision context.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technology & Operational Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- **Language/Framework**: Python, Django, Django REST Framework.
+- **Data**: PostgreSQL (durable), Redis (cache/ephemeral).
+- **Async**: RabbitMQ + Celery for background jobs.
+- **Packaging/Runtime**: Docker Compose defines services and their wiring.
+- **Configuration**: Use environment variables for secrets and environment-specific settings; never hardcode secrets.
+- **Observability (minimum)**: Use straightforward logging for request/task failures and key decision points; keep it simple.
+- **Security basics**: Validate input, apply least privilege for service credentials, and keep dependencies minimal.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Prefer small, vertical changes that deliver a working slice.
+- Before adding a dependency, service, or abstraction, confirm it is required by the current need.
+- When a change affects runtime behavior, document how to run/verify it (commands or manual steps) and note key decisions.
+- Keep Docker Compose as the source of truth for how services run together.
+- Code review/acceptance checks MUST confirm: stack compliance, simplicity, no unintended tests added, and documented key decisions.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution supersedes other local practices for this project.
+- Amendments require: (1) a clear description of the change, (2) rationale, (3) version bump per policy below, and (4) updates to dependent `.specify` templates/docs when affected.
+- Versioning policy (semantic):
+  - **MAJOR**: backward-incompatible governance change or principle removal/redefinition.
+  - **MINOR**: new principle/section or materially expanded guidance.
+  - **PATCH**: clarifications or wording fixes with no semantic change.
+- Compliance: Every plan/spec/task review must include a Constitution Check against these principles. Violations require explicit justification and a simpler alternative considered.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
