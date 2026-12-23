@@ -111,3 +111,58 @@ A user receives clear feedback when submitting an invalid URL or when visiting a
 - **SC-003**: 100% of invalid URL submissions are rejected with a validation error and create no stored short link.
 - **SC-004**: 100% of requests for unknown short codes return a 404 Not Found response.
 - **SC-005**: A user can complete the primary flow (submit URL → receive short link → open link → reach original URL) successfully on first attempt using a valid URL.
+
+## API Contract
+
+Base: `http://<host>/`
+
+### 1) Create short link
+
+- **Endpoint**: `POST /api/links/`
+- **Request body** (JSON):
+  ```json
+  {"url": "https://example.com/some/long/path"}
+  ```
+- **Success response**: `201 Created`
+  ```json
+  {
+    "code": "Ab3xY9k",
+    "short_url": "http://<host>/Ab3xY9k/",
+    "original_url": "https://example.com/some/long/path"
+  }
+  ```
+- **Validation error**: `400 Bad Request` (DRF-style error body), e.g. `{"url": ["Enter a valid absolute http or https URL."]}`
+- **Behavior**: validates URL (absolute http/https only). On success generates a unique code, persists the mapping, and returns the short link. On invalid input, creates nothing.
+
+### 2) Redirect by code
+
+- **Endpoint**: `GET /<code>/`
+- **Success response**: `302 Found` with `Location: <original_url>`
+- **Not found**: `404 Not Found` when the code does not exist (including malformed/unknown codes).
+
+## Data Model
+
+### ShortLink
+
+| Field | Type | Constraints | Notes |
+|-------|------|-------------|-------|
+| `id` | bigint/auto PK | primary key | default Django PK |
+| `code` | string (URL-safe base62, e.g. `[A-Za-z0-9]`) | unique, indexed, non-empty | opaque short identifier; generated server-side |
+| `original_url` | text/URL (`TextField` or `URLField(max_length=2048)`) | non-null | exact submitted URL; validated as absolute http/https at API boundary |
+| `created_at` | datetime | auto-set | for basic record-keeping |
+
+Notes:
+- Uniqueness enforced at DB level on `code` (guards against race collisions).
+- No user/ownership fields (no auth).
+
+## Design Decisions & Rationale
+
+1. **Short code generation**: generate a cryptographically random, URL-safe base62 code (length 7, alphabet `[A-Za-z0-9]`) using Python `secrets`; on the extremely unlikely collision, retry a small fixed number of times before failing. *Why*: simple, no external dependency, no predictable/sequential IDs.
+2. **Redirect status**: HTTP 302 (Found/temporary) for redirects. *Why*: keeps the mapping changeable in future (no permanent browser caching) and is the simplest safe default; the spec only requires "redirects".
+3. **No deduplication of identical URLs**: each accepted submission creates a new short code. *Why*: matches the spec assumption; avoids extra lookup/uniqueness complexity.
+4. **Validation rules**: accept only absolute `http`/`https` URLs; blank/whitespace rejected. *Why*: matches FR-002/edge cases precisely; an explicit scheme check avoids relying on defaults that may allow unwanted schemes.
+5. **Unknown/malformed codes**: lookup by exact code; missing record returns 404. *Why*: satisfies FR-007/FR-009 with default Django/DRF behavior.
+6. **Original URL preserved exactly**: store and return the submitted URL string as-is (no normalization). *Why*: FR-008.
+7. **Project layout**: single Django project (`config`) with one app (`shortener`). *Why*: the smallest structure that fits; no extra services/apps.
+8. **Runtime/config via environment variables**; Docker Compose wires `web` + `db`. *Why*: no hardcoded secrets; reproducible builds.
+9. **Redis/RabbitMQ/Celery deliberately not wired** (no caching, no async work in this version). *Why*: would add unused services/worker processes, violating Simplicity First/YAGNI; the spec explicitly excludes caching/analytics and defines no async work; platform stack components can be added when a feature requires them.

@@ -115,3 +115,52 @@ An authenticated user can view the links they previously shortened.
 - **SC-004**: An authenticated user listing their links sees exactly their own links and no other user's links.
 - **SC-005**: Unauthenticated requests to the "my links" endpoint are denied 100% of the time.
 - **SC-006**: Existing behaviors remain intact: invalid URLs return 400 with no link created; unknown codes return 404.
+
+## API Contract
+
+### 1) Register
+
+- **Endpoint**: `POST /api/auth/register/`
+- **Body** (JSON): `{"username": "...", "password": "...", "email": "..."}`
+- **Success**: `201 Created` with `{"id":1,"username":"alice","email":"alice@example.com"}` (no password)
+- **Errors**: `400` for missing fields, invalid email, or duplicate username.
+
+### 2) Login (obtain token)
+
+- **Endpoint**: `POST /api/auth/login/`
+- **Body** (JSON): `{"username": "...", "password": "..."}`
+- **Success**: `200 OK` with `{"token": "<token>"}`
+- **Errors**: `400` for invalid credentials or missing fields.
+
+### 3) Create short link (existing, behavior preserved)
+
+- **Endpoint**: `POST /api/links/`
+- **Auth**: optional. Anonymous allowed; if `Authorization: Token <token>` is valid, the link owner is set.
+- **Body**: `{"url": "..."}`
+- **Success**: `201 Created` with `{"code","short_url","original_url"}` (unchanged shape).
+
+### 4) List my links
+
+- **Endpoint**: `GET /api/links/mine/`
+- **Auth**: required (`Authorization: Token <token>`)
+- **Success**: `200 OK` JSON array of `{"code","short_url","original_url","created_at"}` for the current user, newest first.
+- **Errors**: `401/403` when unauthenticated (DRF default).
+
+## Data Model Change
+
+### `ShortLink` (extended)
+
+| Field | Change | Notes |
+|-------|--------|-------|
+| `owner` | new nullable FK to `AUTH_USER_MODEL` (`null=True, blank=True`, `on_delete=CASCADE`, `related_name="short_links"`) | null for anonymous/pre-existing links |
+
+Notes: Anonymous-created links have no owner and do not appear in any user's list. Migration required: `0002_shortlink_owner`.
+
+## Design Decisions & Rationale
+
+1. **Auth mechanism = DRF TokenAuthentication (`rest_framework.authtoken`)**. *Why*: built-in, simple, stateless, fits the API-only scope; no new dependency.
+2. **User model = Django built-in `auth.User`**. *Why*: already provides username/password/email and password hashing; satisfies required fields with zero custom model complexity.
+3. **`ShortLink.owner` is a nullable FK to `AUTH_USER_MODEL`**. *Why*: preserves existing/anonymous links; explicit ownership when authenticated.
+4. **Create endpoint remains public (`AllowAny`) but accepts optional token auth**. *Why*: meets "users can also shorten a link without authentication" while associating the owner when a token is present.
+5. **List endpoint is authenticated-only (`IsAuthenticated`) at `GET /api/links/mine/`**. *Why*: clear, separate from public create; returns only `owner=request.user` rows.
+6. **No email verification / password reset**. *Why*: out of scope; YAGNI.
