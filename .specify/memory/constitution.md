@@ -52,6 +52,14 @@
 - Keep Docker Compose as the source of truth for how services run together.
 - Code review/acceptance checks MUST confirm: stack compliance, simplicity, no unintended tests added, and documented key decisions.
 
+## Specification Persistence Convention (Living Spec)
+
+- `spec.md` is the contract for each feature: user scenarios, requirements, success criteria, and assumptions.
+- `plan.md` and `tasks.md` are derived artifacts. They are regenerated from `spec.md` (via the Spec Kit scripts/CLI), not hand-edited to change requirements.
+- When a feature's intended behavior changes, edit that feature's `spec.md` first; then regenerate or revise `plan.md` and `tasks.md` from it.
+- Completed feature directories remain in the repository; each feature's `spec.md` is the lasting record.
+- Any decision or rationale that would otherwise live only in `plan.md` or `tasks.md` must be recorded in that feature's `spec.md`.
+
 ## Governance
 
 - This constitution supersedes other local practices for this project.
@@ -62,4 +70,4 @@
   - **PATCH**: clarifications or wording fixes with no semantic change.
 - Compliance: Every plan/spec/task review must include a Constitution Check against these principles. Violations require explicit justification and a simpler alternative considered.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
+**Version**: 1.1.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-23
