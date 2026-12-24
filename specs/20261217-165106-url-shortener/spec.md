@@ -87,14 +87,6 @@ A user receives clear feedback when submitting an invalid URL or when visiting a
 - **Short Link**: A persisted mapping identified by a unique short code. Key attributes: short code (unique, opaque), original URL (validated absolute HTTP/HTTPS URL), creation time.
 - **Original URL**: The destination address provided by the user. Must be a valid absolute `http` or `https` URL.
 
-### Assumptions
-
-- The service is publicly accessible; no user accounts, permissions, or ownership model are required.
-- A short link is considered valid if its code exists in persisted storage.
-- "Invalid URL" means malformed or not an absolute `http`/`https` URL; no additional content safety or domain allow/deny rules are applied in this version.
-- Creating multiple short codes for the same original URL is acceptable.
-- No caching, rate limiting, analytics, link expiration, or custom aliases are included in this version.
-
 ### Out of Scope
 
 - Authentication or authorization.
@@ -111,6 +103,14 @@ A user receives clear feedback when submitting an invalid URL or when visiting a
 - **SC-003**: 100% of invalid URL submissions are rejected with a validation error and create no stored short link.
 - **SC-004**: 100% of requests for unknown short codes return a 404 Not Found response.
 - **SC-005**: A user can complete the primary flow (submit URL → receive short link → open link → reach original URL) successfully on first attempt using a valid URL.
+
+## Assumptions
+
+- The service is publicly accessible; no user accounts, permissions, or ownership model are required.
+- A short link is considered valid if its code exists in persisted storage.
+- "Invalid URL" means malformed or not an absolute `http`/`https` URL; no additional content safety or domain allow/deny rules are applied in this version.
+- Creating multiple short codes for the same original URL is acceptable.
+- No caching, rate limiting, analytics, link expiration, or custom aliases are included in this version.
 
 ## API Contract
 

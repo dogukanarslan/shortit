@@ -90,14 +90,6 @@ An authenticated user can view the links they previously shortened.
 - **User**: An account identified by unique `username`, with `email` and a securely stored `password`.
 - **Short Link**: Existing entity extended with an optional owner reference. Attributes: short code (unique), original URL, creation time, owner (optional, null for anonymous links).
 
-### Assumptions
-
-- "Authentication" is satisfied by token-based API authentication suitable for this API (simple, stateless). No session UI is required.
-- Email is required but email verification (confirmation emails) is out of scope.
-- Password reset/change, profile editing, and account deletion are out of scope.
-- Listing returns the user's own links; no pagination required for this initial slice (can be added later if needed).
-- Anonymous-created links remain ownerless.
-
 ### Out of Scope
 
 - Email verification, password reset, or social login.
@@ -115,6 +107,14 @@ An authenticated user can view the links they previously shortened.
 - **SC-004**: An authenticated user listing their links sees exactly their own links and no other user's links.
 - **SC-005**: Unauthenticated requests to the "my links" endpoint are denied 100% of the time.
 - **SC-006**: Existing behaviors remain intact: invalid URLs return 400 with no link created; unknown codes return 404.
+
+## Assumptions
+
+- "Authentication" is satisfied by token-based API authentication suitable for this API (simple, stateless). No session UI is required.
+- Email is required but email verification (confirmation emails) is out of scope.
+- Password reset/change, profile editing, and account deletion are out of scope.
+- Listing returns the user's own links; no pagination required for this initial slice (can be added later if needed).
+- Anonymous-created links remain ownerless.
 
 ## API Contract
 
