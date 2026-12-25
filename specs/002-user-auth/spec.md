@@ -1,6 +1,6 @@
 # Feature Specification: User Authentication & Owned Links
 
-**Feature Directory**: `specs/20261218-213851-user-auth`  
+**Feature Directory**: `specs/002-user-auth`  
 **Created**: 2026-12-18  
 **Status**: Draft  
 **Input**: User description: "Add authentication. The only necessary fields are username, password, and email. Users can also shorten a link without authentication. If they authenticate, they can list the links that they previosly shortened and find later."

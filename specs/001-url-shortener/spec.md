@@ -1,6 +1,6 @@
 # Feature Specification: URL Shortener
 
-**Feature Directory**: `specs/20261217-165106-url-shortener`  
+**Feature Directory**: `specs/001-url-shortener`  
 **Created**: 2026-12-17  
 **Status**: Draft  
 **Input**: User description: "Users submit a long URL and receive a short link. Opening it redirects to the original. Reject invalid URLs and return 404 for unknown codes. No authentication, caching, or analytics yet."
