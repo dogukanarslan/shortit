@@ -24,3 +24,15 @@ class ShortLinkSerializer(serializers.Serializer):
         if parsed.scheme not in ALLOWED_SCHEMES or not parsed.netloc:
             raise serializers.ValidationError("Enter a valid absolute http or https URL.")
         return value
+
+
+class ShortLinkDetailSerializer(serializers.Serializer):
+    """Read representation of a short link, as returned by the "my links" endpoint.
+
+    Fields exactly per contracts/api.md: code, short_url, original_url, created_at.
+    """
+
+    code = serializers.CharField(read_only=True)
+    short_url = serializers.CharField(read_only=True)
+    original_url = serializers.CharField(read_only=True)
+    created_at = serializers.DateTimeField(read_only=True)
