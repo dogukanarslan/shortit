@@ -97,7 +97,3 @@ description: "Task list for the User Authentication & Owned Links feature"
 - [x] T016 [P] Run the manual verification steps in specs/002-user-auth/quickstart.md to confirm register, login, anonymous create, token create, my links, and preserved 400/404 behaviors
 
 ---
-
-## Files Written
-
-- `/home/deb-admin/projects/shortit/specs/002-user-auth/tasks.md`
