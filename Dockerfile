@@ -5,7 +5,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install pinned dependencies first so this layer is reused when only app code changes.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 

@@ -30,7 +30,6 @@ services:
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
     volumes:
-      # Keep local edits visible during manual verification without a rebuild.
       - .:/app
     command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"
 

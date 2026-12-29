@@ -3,7 +3,6 @@ import string
 
 from .models import ShortLink
 
-# URL-safe base62 keeps codes short and free of characters needing escaping in a path.
 CODE_ALPHABET = string.ascii_letters + string.digits
 CODE_LENGTH = 7
 MAX_ATTEMPTS = 5

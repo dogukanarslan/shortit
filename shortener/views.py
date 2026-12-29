@@ -19,10 +19,6 @@ class ShortLinkCreateView(APIView):
     link is owned by that user. Anonymous requests create ownerless links.
     """
 
-    # No authentication_classes override: the default TokenAuthentication
-    # classes run, so a valid token authenticates the request; a missing
-    # token leaves request.user anonymous. An invalid token is rejected
-    # by DRF before the view (401 "Invalid token.").
     permission_classes = [AllowAny]
 
     def post(self, request):

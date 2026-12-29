@@ -1,5 +1,3 @@
-# Generated for spec 002-user-auth: ShortLink.owner (nullable FK to AUTH_USER_MODEL).
-
 import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models

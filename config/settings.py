@@ -16,16 +16,10 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load local .env (if present) so os.environ is populated for local/dev runs.
-# Existing environment variables take precedence over values from the file.
 load_dotenv(BASE_DIR / ".env")
 
-# All environment-specific values come from the environment (Docker Compose/.env).
-# No real secret is hardcoded here: an obviously-insecure fallback is permitted only
-# for local development with DEBUG enabled.
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
 DEBUG = os.environ.get("DEBUG", "True").strip().lower() in {"1", "true", "yes", "on"}
 if not SECRET_KEY:
@@ -39,8 +33,6 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-
-# Application definition
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -64,8 +56,6 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-# DRF defaults: token auth is available everywhere by default; individual views
-# can still opt out (e.g. register/login) with authentication_classes = [].
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.TokenAuthentication",
@@ -74,8 +64,6 @@ REST_FRAMEWORK = {
 
 ROOT_URLCONF = "config.urls"
 
-# Short codes are opaque. CommonMiddleware's automatic slash redirect would turn an
-# unknown `/code` into a 301 instead of the required 404 (FR-007/SC-004).
 APPEND_SLASH = False
 
 TEMPLATES = [
@@ -96,11 +84,6 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# Database
-# PostgreSQL is the only durable datastore. Redis/RabbitMQ/Celery are intentionally
-# not wired here: this feature needs neither caching nor background work, so adding
-# them would add operational complexity without serving a requirement (see plan.md).
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -112,9 +95,6 @@ DATABASES = {
     }
 }
 
-
-# Password validation
-# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -132,9 +112,6 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Internationalization
-# https://docs.djangoproject.com/en/6.1/topics/i18n/
-
 LANGUAGE_CODE = "en-us"
 
 TIME_ZONE = "UTC"
@@ -144,14 +121,8 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
-
 STATIC_URL = "static/"
 
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
     "default": {

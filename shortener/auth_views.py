@@ -51,7 +51,6 @@ class RegisterView(APIView):
             )
 
         user = User.objects.create_user(username=username, password=password, email=email)
-        # Never expose the password (or any unusable field) in the response.
         return Response(
             {"id": user.id, "username": user.username, "email": user.email},
             status=status.HTTP_201_CREATED,

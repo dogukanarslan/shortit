@@ -18,8 +18,6 @@ class ShortLinkSerializer(serializers.Serializer):
     original_url = serializers.CharField(read_only=True)
 
     def validate_url(self, value):
-        # URLField alone accepts other schemes (e.g. ftp); be explicit about
-        # http/https only and return the original string unchanged.
         parsed = urlparse(value)
         if parsed.scheme not in ALLOWED_SCHEMES or not parsed.netloc:
             raise serializers.ValidationError("Enter a valid absolute http or https URL.")
